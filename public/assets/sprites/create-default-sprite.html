@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Default Sprite Generator</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background: #1a1a2e;
+            color: #fff;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: #16213e;
+            padding: 2rem;
+            border-radius: 12px;
+        }
+        canvas {
+            border: 2px solid #e94560;
+            image-rendering: pixelated;
+            margin: 20px 0;
+            background: #87CEEB;
+        }
+        button {
+            background: #e94560;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        button:hover {
+            background: #c73e54;
+        }
+        .info {
+            background: #0f3460;
+            padding: 1rem;
+            border-radius: 8px;
+            margin: 1rem 0;
+        }
+        .frames {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .back-btn {
+            display: inline-block;
+            margin-bottom: 1rem;
+            padding: 0.5rem 1rem;
+            background: #0f3460;
+            color: #e94560;
+            text-decoration: none;
+            border-radius: 8px;
+            border: 2px solid #e94560;
+        }
+        .back-btn:hover {
+            background: #e94560;
+            color: #fff;
+        }
+    </style>
+</head>
+<body>
+    <a href="../../../index.html" class="back-btn">← Back to Game</a>
+
+    <div class="container">
+        <h1>🎮 Create Default Sprite</h1>
+        <p>This will create a default player.png sprite for PlatCoin.</p>
+
+        <div class="info">
+            <p><strong>Sprite Layout:</strong> 4 frames horizontally (Idle, Run 1, Run 2, Jump)</p>
+            <p><strong>Frame Size:</strong> 12x16 pixels each</p>
+            <p><strong>Total Size:</strong> 48x16 pixels</p>
+        </div>
+
+        <h3>Preview:</h3>
+        <canvas id="spriteCanvas" width="48" height="16"></canvas>
+
+        <h3>Individual Frames:</h3>
+        <div class="frames">
+            <div>
+                <p>Idle</p>
+                <canvas id="frame0" width="24" height="32"></canvas>
+            </div>
+            <div>
+                <p>Run 1</p>
+                <canvas id="frame1" width="24" height="32"></canvas>
+            </div>
+            <div>
+                <p>Run 2</p>
+                <canvas id="frame2" width="24" height="32"></canvas>
+            </div>
+            <div>
+                <p>Jump</p>
+                <canvas id="frame3" width="24" height="32"></canvas>
+            </div>
+        </div>
+
+        <br>
+        <button onclick="downloadSprite()">💾 Download player.png</button>
+
+        <div class="info">
+            <p><strong>After downloading:</strong></p>
+            <ol>
+                <li>Save the file to: <code>public/assets/sprites/player.png</code></li>
+                <li>Refresh the game to see your custom sprite!</li>
+            </ol>
+            <p><strong>Or open the Sprite Editor:</strong> <a href="editor.html" style="color: #e94560;">Open Sprite Editor →</a></p>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('spriteCanvas');
+        const ctx = canvas.getContext('2d');
+        const frameCanvases = [
+            document.getElementById('frame0'),
+            document.getElementById('frame1'),
+            document.getElementById('frame2'),
+            document.getElementById('frame3')
+        ];
+
+        // Sprite colors
+        const colors = {
+            body: '#E74C3C',
+            head: '#F39C12',
+            pants: '#3498DB',
+            shoes: '#2C3E50'
+        };
+
+        function px(context, x, y, color) {
+            context.fillStyle = color;
+            context.fillRect(x, y, 1, 1);
+        }
+
+        function drawIdle(context, offsetX = 0) {
+            // Head (4x4)
+            for (let y = 0; y < 4; y++) {
+                for (let x = 3; x < 7; x++) {
+                    px(context, offsetX + x, y, colors.head);
+                }
+            }
+            // Eyes
+            px(context, offsetX + 4, 1, '#000');
+            px(context, offsetX + 5, 1, '#000');
+
+            // Body (4x5)
+            for (let y = 4; y < 9; y++) {
+                for (let x = 3; x < 7; x++) {
+                    px(context, offsetX + x, y, colors.body);
+                }
+            }
+
+            // Arms
+            px(context, offsetX + 2, 5, colors.body);
+            px(context, offsetX + 7, 5, colors.body);
+
+            // Pants (4x3)
+            for (let y = 9; y < 12; y++) {
+                for (let x = 3; x < 7; x++) {
+                    px(context, offsetX + x, y, colors.pants);
+                }
+            }
+
+            // Legs
+            px(context, offsetX + 3, 12, colors.pants);
+            px(context, offsetX + 6, 12, colors.pants);
+            px(context, offsetX + 3, 13, colors.pants);
+            px(context, offsetX + 6, 13, colors.pants);
+
+            // Shoes
+            px(context, offsetX + 2, 14, colors.shoes);
+            px(context, offsetX + 3, 14, colors.shoes);
+            px(context, offsetX + 6, 14, colors.shoes);
+            px(context, offsetX + 7, 14, colors.shoes);
+
+            // Hat
+            px(context, offsetX + 2, 0, colors.body);
+            px(context, offsetX + 7, 0, colors.body);
+            for (let x = 3; x <= 6; x++) {
+                px(context, offsetX + x, -1, colors.body);
+            }
+        }
+
+        function drawRun1(context, offsetX = 0) {
+            // Head (4x4)
+            for (let y = 0; y < 4; y++) {
+                for (let x = 3; x < 7; x++) {
+                    px(context, offsetX + x, y, colors.head);
+                }
+            }
+            // Eyes
+            px(context, offsetX + 4, 1, '#000');
+            px(context, offsetX + 5, 1, '#000');
+
+            // Body (4x5)
+            for (let y = 4; y < 9; y++) {
+                for (let x = 3; x < 7; x++) {
+                    px(context, offsetX + x, y, colors.body);
+                }
+            }
+
+            // Arms (running pose)
+            px(context, offsetX + 2, 4, colors.body);
+            px(context, offsetX + 7, 6, colors.body);
+
+            // Pants (4x3)
+            for (let y = 9; y < 12; y++) {
+                for (let x = 3; x < 7; x++) {
+                    px(context, offsetX + x, y, colors.pants);
+                }
+            }
+
+            // Legs (running)
+            px(context, offsetX + 3, 11, colors.pants);
+            px(context, offsetX + 6, 13, colors.pants);
+            px(context, offsetX + 3, 12, colors.pants);
+            px(context, offsetX + 6, 14, colors.pants);
+
+            // Shoes
+            px(context, offsetX + 2, 13, colors.shoes);
+            px(context, offsetX + 3, 13, colors.shoes);
+            px(context, offsetX + 6, 15, colors.shoes);
+            px(context, offsetX + 7, 15, colors.shoes);
+
+            // Hat
+            px(context, offsetX + 2, 0, colors.body);
+            px(context, offsetX + 7, 0, colors.body);
+            for (let x = 3; x <= 6; x++) {
+                px(context, offsetX + x, -1, colors.body);
+            }
+        }
+
+        function drawRun2(context, offsetX = 0) {
+            // Head (4x4)
+            for (let y = 0; y < 4; y++) {
+                for (let x = 3; x < 7; x++) {
+                    px(context, offsetX + x, y, colors.head);
+                }
+            }
+            // Eyes
+            px(context, offsetX + 4, 1, '#000');
+            px(context, offsetX + 5, 1, '#000');
+
+            // Body (4x5)
+            for (let y = 4; y < 9; y++) {
+                for (let x = 3; x < 7; x++) {
+                    px(context, offsetX + x, y, colors.body);
+                }
+            }
+
+            // Arms (running pose - opposite)
+            px(context, offsetX + 2, 6, colors.body);
+            px(context, offsetX + 7, 4, colors.body);
+
+            // Pants (4x3)
+            for (let y = 9; y < 12; y++) {
+                for (let x = 3; x < 7; x++) {
+                    px(context, offsetX + x, y, colors.pants);
+                }
+            }
+
+            // Legs (running - opposite)
+            px(context, offsetX + 3, 13, colors.pants);
+            px(context, offsetX + 6, 11, colors.pants);
+            px(context, offsetX + 3, 14, colors.pants);
+            px(context, offsetX + 6, 12, colors.pants);
+
+            // Shoes
+            px(context, offsetX + 2, 15, colors.shoes);
+            px(context, offsetX + 3, 15, colors.shoes);
+            px(context, offsetX + 6, 13, colors.shoes);
+            px(context, offsetX + 7, 13, colors.shoes);
+
+            // Hat
+            px(context, offsetX + 2, 0, colors.body);
+            px(context, offsetX + 7, 0, colors.body);
+            for (let x = 3; x <= 6; x++) {
+                px(context, offsetX + x, -1, colors.body);
+            }
+        }
+
+        function drawJump(context, offsetX = 0) {
+            // Head (4x4)
+            for (let y = 0; y < 4; y++) {
+                for (let x = 3; x < 7; x++) {
+                    px(context, offsetX + x, y, colors.head);
+                }
+            }
+            // Eyes
+            px(context, offsetX + 4, 1, '#000');
+            px(context, offsetX + 5, 1, '#000');
+
+            // Body (4x5)
+            for (let y = 4; y < 9; y++) {
+                for (let x = 3; x < 7; x++) {
+                    px(context, offsetX + x, y, colors.body);
+                }
+            }
+
+            // Arms (up pose)
+            px(context, offsetX + 2, 3, colors.body);
+            px(context, offsetX + 7, 3, colors.body);
+
+            // Pants (4x3)
+            for (let y = 9; y < 12; y++) {
+                for (let x = 3; x < 7; x++) {
+                    px(context, offsetX + x, y, colors.pants);
+                }
+            }
+
+            // Legs (bent for jump)
+            px(context, offsetX + 2, 12, colors.pants);
+            px(context, offsetX + 3, 11, colors.pants);
+            px(context, offsetX + 7, 12, colors.pants);
+            px(context, offsetX + 6, 11, colors.pants);
+
+            // Shoes
+            px(context, offsetX + 1, 13, colors.shoes);
+            px(context, offsetX + 2, 13, colors.shoes);
+            px(context, offsetX + 6, 13, colors.shoes);
+            px(context, offsetX + 7, 13, colors.shoes);
+
+            // Hat
+            px(context, offsetX + 2, 0, colors.body);
+            px(context, offsetX + 7, 0, colors.body);
+            for (let x = 3; x <= 6; x++) {
+                px(context, offsetX + x, -1, colors.body);
+            }
+        }
+
+        function drawAllFrames() {
+            // Clear canvases
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            frameCanvases.forEach(fc => {
+                const fctx = fc.getContext('2d');
+                fctx.clearRect(0, 0, fc.width, fc.height);
+            });
+
+            // Draw all frames
+            drawIdle(ctx, 0);
+            drawRun1(ctx, 12);
+            drawRun2(ctx, 24);
+            drawJump(ctx, 36);
+
+            // Draw individual frame previews (2x scale)
+            drawIdle(frameCanvases[0].getContext('2d'), 0);
+            drawRun1(frameCanvases[1].getContext('2d'), 0);
+            drawRun2(frameCanvases[2].getContext('2d'), 0);
+            drawJump(frameCanvases[3].getContext('2d'), 0);
+        }
+
+        function downloadSprite() {
+            const link = document.createElement('a');
+            link.download = 'player.png';
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+        }
+
+        // Draw on load
+        drawAllFrames();
+    </script>
+</body>
+</html>

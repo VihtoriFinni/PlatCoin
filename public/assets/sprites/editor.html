@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sprite Editor - PlatCoin</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: #1a1a2e;
+            color: #fff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            background: #16213e;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 1rem;
+            color: #e94560;
+        }
+
+        .info {
+            text-align: center;
+            margin-bottom: 1.5rem;
+            color: #888;
+            font-size: 0.9rem;
+        }
+
+        .editor-container {
+            display: flex;
+            gap: 2rem;
+            align-items: flex-start;
+        }
+
+        .canvas-wrapper {
+            background: #0f3460;
+            padding: 1rem;
+            border-radius: 8px;
+        }
+
+        #spriteCanvas {
+            border: 2px solid #e94560;
+            cursor: crosshair;
+            image-rendering: pixelated;
+        }
+
+        .tools {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .colors {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 0.5rem;
+        }
+
+        .color-btn {
+            width: 40px;
+            height: 40px;
+            border: 3px solid transparent;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: transform 0.1s, border-color 0.2s;
+        }
+
+        .color-btn:hover {
+            transform: scale(1.1);
+        }
+
+        .color-btn.selected {
+            border-color: #fff;
+            box-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+        }
+
+        .palette-input {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+        }
+
+        #customColor {
+            width: 60px;
+            height: 40px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .add-color-btn {
+            padding: 0.5rem 1rem;
+            background: #0f3460;
+            border: 1px solid #e94560;
+            color: #fff;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .add-color-btn:hover {
+            background: #e94560;
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            background: #e94560;
+            border: none;
+            color: #fff;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: bold;
+            transition: background 0.2s;
+        }
+
+        .btn:hover {
+            background: #c73e54;
+        }
+
+        .btn-secondary {
+            background: #0f3460;
+        }
+
+        .btn-secondary:hover {
+            background: #1a4a7a;
+        }
+
+        .preview {
+            text-align: center;
+            margin-top: 1rem;
+        }
+
+        .preview canvas {
+            border: 2px solid #444;
+            image-rendering: pixelated;
+            background: #87CEEB;
+        }
+
+        .size-controls {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            margin-top: 0.5rem;
+        }
+
+        .size-controls label {
+            font-size: 0.9rem;
+        }
+
+        .size-controls input {
+            width: 60px;
+            padding: 0.25rem;
+            background: #0f3460;
+            border: 1px solid #444;
+            color: #fff;
+            border-radius: 4px;
+        }
+
+        .frames {
+            margin-top: 1rem;
+        }
+
+        .frames label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .frames-nav {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .frame-btn {
+            padding: 0.5rem 1rem;
+            background: #0f3460;
+            border: 1px solid #444;
+            color: #fff;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .frame-btn.active {
+            background: #e94560;
+            border-color: #e94560;
+        }
+
+        .instructions {
+            margin-top: 1.5rem;
+            padding: 1rem;
+            background: #0f3460;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            line-height: 1.5;
+        }
+
+        .instructions h3 {
+            color: #e94560;
+            margin-bottom: 0.5rem;
+        }
+
+        .back-btn {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            padding: 0.75rem 1.5rem;
+            background: #0f3460;
+            border: 2px solid #e94560;
+            color: #fff;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: bold;
+            transition: all 0.2s;
+        }
+
+        .back-btn:hover {
+            background: #e94560;
+        }
+    </style>
+</head>
+<body>
+    <a href="../../../index.html" class="back-btn">← Back to Game</a>
+
+    <div class="container">
+        <h1>🎨 Sprite Editor</h1>
+        <p class="info">Draw your own character sprite for PlatCoin!</p>
+
+        <div class="size-controls">
+            <label>Width:</label>
+            <input type="number" id="spriteWidth" value="12" min="4" max="32">
+            <label>Height:</label>
+            <input type="number" id="spriteHeight" value="16" min="4" max="32">
+            <button class="btn btn-secondary" onclick="resizeCanvas()">Resize</button>
+        </div>
+
+        <div class="editor-container">
+            <div class="canvas-wrapper">
+                <canvas id="spriteCanvas" width="192" height="256"></canvas>
+            </div>
+
+            <div class="tools">
+                <div>
+                    <p style="margin-bottom: 0.5rem;">Colors:</p>
+                    <div class="colors" id="colorPalette"></div>
+                    <div class="palette-input" style="margin-top: 0.5rem;">
+                        <input type="color" id="customColor" value="#00ff00">
+                        <button class="add-color-btn" onclick="addCustomColor()">+ Add</button>
+                    </div>
+                </div>
+
+                <div class="frames">
+                    <label>Animation Frames:</label>
+                    <div class="frames-nav" id="framesNav"></div>
+                    <button class="btn btn-secondary" style="margin-top: 0.5rem; padding: 0.4rem 0.8rem; font-size: 0.8rem;" onclick="addFrame()">+ Add Frame</button>
+                </div>
+
+                <button class="btn" onclick="clearCanvas()">Clear Frame</button>
+                <button class="btn" onclick="fillTransparent()">Fill Transparent</button>
+
+                <div class="preview">
+                    <p style="margin-bottom: 0.5rem;">Preview (2x scale):</p>
+                    <canvas id="previewCanvas" width="24" height="32"></canvas>
+                </div>
+
+                <button class="btn" onclick="exportSprite()">💾 Export Sprite</button>
+                <button class="btn btn-secondary" onclick="useInGame()">🎮 Use in Game</button>
+            </div>
+        </div>
+
+        <div class="instructions">
+            <h3>📖 Instructions:</h3>
+            <p>1. Click pixels to paint with selected color</p>
+            <p>2. Right-click to erase pixels</p>
+            <p>3. Use multiple frames for animation (idle, run, jump)</p>
+            <p>4. Click "Export Sprite" to download as PNG</p>
+            <p>5. Click "Use in Game" to instantly apply your sprite!</p>
+            <p><strong>Note:</strong> Recommended size is 12x16 pixels for the player sprite.</p>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('spriteCanvas');
+        const ctx = canvas.getContext('2d');
+        const previewCanvas = document.getElementById('previewCanvas');
+        const previewCtx = previewCanvas.getContext('2d');
+
+        // Sprite settings
+        let spriteWidth = 12;
+        let spriteHeight = 16;
+        let pixelSize = 16; // Display size of each pixel in editor
+        let currentFrame = 0;
+        let frames = [];
+        let selectedColor = '#e74c3c';
+
+        // Default palette
+        const defaultColors = [
+            '#e74c3c', // Red (body)
+            '#f39c12', // Orange (skin)
+            '#3498db', // Blue (pants)
+            '#2c3e50', // Dark (shoes)
+            '#ffffff', // White
+            '#000000', // Black
+            '#8b4513', // Brown
+            '#90ee90', // Light green
+            '#ffd700', // Gold
+            '#ff69b4', // Pink
+            '#9b59b6', // Purple
+            '#1abc9c', // Teal
+        ];
+
+        // Initialize palette
+        function initPalette() {
+            const palette = document.getElementById('colorPalette');
+            palette.innerHTML = '';
+            defaultColors.forEach((color, index) => {
+                const btn = document.createElement('div');
+                btn.className = 'color-btn' + (index === 0 ? ' selected' : '');
+                btn.style.backgroundColor = color;
+                btn.onclick = () => selectColor(color, btn);
+                palette.appendChild(btn);
+            });
+            selectedColor = defaultColors[0];
+        }
+
+        function selectColor(color, btn) {
+            selectedColor = color;
+            document.querySelectorAll('.color-btn').forEach(b => b.classList.remove('selected'));
+            if (btn) btn.classList.add('selected');
+        }
+
+        function addCustomColor() {
+            const color = document.getElementById('customColor').value;
+            const palette = document.getElementById('colorPalette');
+            const btn = document.createElement('div');
+            btn.className = 'color-btn selected';
+            btn.style.backgroundColor = color;
+            btn.onclick = () => selectColor(color, btn);
+            palette.appendChild(btn);
+            document.querySelectorAll('.color-btn').forEach(b => b.classList.remove('selected'));
+            btn.classList.add('selected');
+            selectedColor = color;
+        }
+
+        // Initialize frames
+        function initFrames() {
+            frames = [];
+            for (let i = 0; i < 4; i++) {
+                frames.push(createEmptyFrame());
+            }
+            updateFramesNav();
+        }
+
+        function createEmptyFrame() {
+            const frame = document.createElement('canvas');
+            frame.width = spriteWidth;
+            frame.height = spriteHeight;
+            return frame;
+        }
+
+        function updateFramesNav() {
+            const nav = document.getElementById('framesNav');
+            nav.innerHTML = '';
+            const frameNames = ['Idle', 'Run 1', 'Run 2', 'Jump'];
+            for (let i = 0; i < frames.length; i++) {
+                const btn = document.createElement('button');
+                btn.className = 'frame-btn' + (i === currentFrame ? ' active' : '');
+                btn.textContent = frameNames[i] || `Frame ${i + 1}`;
+                btn.onclick = () => switchFrame(i);
+                nav.appendChild(btn);
+            }
+        }
+
+        function switchFrame(index) {
+            // Save current frame
+            saveCurrentFrame();
+            currentFrame = index;
+            loadCurrentFrame();
+            updateFramesNav();
+        }
+
+        function addFrame() {
+            saveCurrentFrame();
+            frames.push(createEmptyFrame());
+            currentFrame = frames.length - 1;
+            updateFramesNav();
+        }
+
+        function saveCurrentFrame() {
+            if (frames[currentFrame]) {
+                const frameCtx = frames[currentFrame].getContext('2d');
+                frameCtx.clearRect(0, 0, spriteWidth, spriteHeight);
+                frameCtx.drawImage(canvas, 0, 0, spriteWidth, spriteHeight);
+            }
+        }
+
+        function loadCurrentFrame() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            if (frames[currentFrame]) {
+                ctx.imageSmoothingEnabled = false;
+                ctx.drawImage(frames[currentFrame], 0, 0, canvas.width, canvas.height);
+            }
+            drawGrid();
+            updatePreview();
+        }
+
+        function resizeCanvas() {
+            const newWidth = parseInt(document.getElementById('spriteWidth').value);
+            const newHeight = parseInt(document.getElementById('spriteHeight').value);
+
+            if (newWidth < 4 || newWidth > 32 || newHeight < 4 || newHeight > 32) {
+                alert('Size must be between 4 and 32 pixels');
+                return;
+            }
+
+            spriteWidth = newWidth;
+            spriteHeight = newHeight;
+
+            canvas.width = spriteWidth * pixelSize;
+            canvas.height = spriteHeight * pixelSize;
+            previewCanvas.width = spriteWidth * 2;
+            previewCanvas.height = spriteHeight * 2;
+
+            initFrames();
+            drawGrid();
+            updatePreview();
+        }
+
+        function drawGrid() {
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.1)';
+            ctx.lineWidth = 1;
+
+            for (let x = 0; x <= spriteWidth; x++) {
+                ctx.beginPath();
+                ctx.moveTo(x * pixelSize, 0);
+                ctx.lineTo(x * pixelSize, canvas.height);
+                ctx.stroke();
+            }
+
+            for (let y = 0; y <= spriteHeight; y++) {
+                ctx.beginPath();
+                ctx.moveTo(0, y * pixelSize);
+                ctx.lineTo(canvas.width, y * pixelSize);
+                ctx.stroke();
+            }
+        }
+
+        function updatePreview() {
+            previewCtx.imageSmoothingEnabled = false;
+            previewCtx.clearRect(0, 0, previewCanvas.width, previewCanvas.height);
+            previewCtx.drawImage(canvas, 0, 0, previewCanvas.width, previewCanvas.height);
+        }
+
+        function paint(clientX, clientY, color, erase = false) {
+            const rect = canvas.getBoundingClientRect();
+            const x = Math.floor((clientX - rect.left) / pixelSize);
+            const y = Math.floor((clientY - rect.top) / pixelSize);
+
+            if (x >= 0 && x < spriteWidth && y >= 0 && y < spriteHeight) {
+                if (erase) {
+                    ctx.clearRect(x * pixelSize, y * pixelSize, pixelSize, pixelSize);
+                } else {
+                    ctx.fillStyle = color;
+                    ctx.fillRect(x * pixelSize, y * pixelSize, pixelSize, pixelSize);
+                }
+                drawGrid();
+                updatePreview();
+            }
+        }
+
+        function clearCanvas() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            drawGrid();
+            updatePreview();
+        }
+
+        function fillTransparent() {
+            // Replace all pixels with transparency
+            const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            for (let i = 0; i < imageData.data.length; i += 4) {
+                imageData.data[i + 3] = 0; // Set alpha to 0
+            }
+            ctx.putImageData(imageData, 0, 0);
+            drawGrid();
+            updatePreview();
+        }
+
+        function exportSprite() {
+            saveCurrentFrame();
+
+            // Create sprite sheet with all frames
+            const sheetCanvas = document.createElement('canvas');
+            sheetCanvas.width = spriteWidth * frames.length;
+            sheetCanvas.height = spriteHeight;
+            const sheetCtx = sheetCanvas.getContext('2d');
+
+            frames.forEach((frame, i) => {
+                sheetCtx.drawImage(frame, i * spriteWidth, 0);
+            });
+
+            // Export as PNG
+            const link = document.createElement('a');
+            link.download = 'player.png';
+            link.href = sheetCanvas.toDataURL('image/png');
+            link.click();
+        }
+
+        function useInGame() {
+            saveCurrentFrame();
+
+            // Create sprite sheet with all frames
+            const sheetCanvas = document.createElement('canvas');
+            sheetCanvas.width = spriteWidth * frames.length;
+            sheetCanvas.height = spriteHeight;
+            const sheetCtx = sheetCanvas.getContext('2d');
+
+            frames.forEach((frame, i) => {
+                sheetCtx.drawImage(frame, i * spriteWidth, 0);
+            });
+
+            // Save to localStorage
+            const spriteData = sheetCanvas.toDataURL('image/png');
+            localStorage.setItem('platcoin_player_sprite', spriteData);
+            localStorage.setItem('platcoin_sprite_width', spriteWidth);
+            localStorage.setItem('platcoin_sprite_height', spriteHeight);
+            localStorage.setItem('platcoin_sprite_frames', frames.length);
+
+            // Show success message
+            const btn = event.target;
+            const originalText = btn.textContent;
+            btn.textContent = '✅ Sprite Applied!';
+            btn.style.background = '#4CAF50';
+
+            setTimeout(() => {
+                btn.textContent = originalText;
+                btn.style.background = '';
+            }, 2000);
+
+            // Try to refresh the game window if it's open
+            try {
+                const gameWindow = window.opener;
+                if (gameWindow && !gameWindow.closed) {
+                    // Reload the player sprite in the game
+                    gameWindow.location.reload();
+                }
+            } catch (e) {
+                console.log('Game window not accessible, will apply on next refresh');
+            }
+        }
+
+        // Mouse events
+        let isDrawing = false;
+
+        canvas.addEventListener('mousedown', (e) => {
+            isDrawing = true;
+            if (e.button === 2) {
+                paint(e.clientX, e.clientY, null, true);
+            } else {
+                paint(e.clientX, e.clientY, selectedColor);
+            }
+        });
+
+        canvas.addEventListener('mousemove', (e) => {
+            if (isDrawing) {
+                if (e.buttons === 2) {
+                    paint(e.clientX, e.clientY, null, true);
+                } else {
+                    paint(e.clientX, e.clientY, selectedColor);
+                }
+            }
+        });
+
+        canvas.addEventListener('mouseup', () => isDrawing = false);
+        canvas.addEventListener('mouseleave', () => isDrawing = false);
+
+        canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+
+        // Initialize
+        initPalette();
+        resizeCanvas();
+    </script>
+</body>
+</html>

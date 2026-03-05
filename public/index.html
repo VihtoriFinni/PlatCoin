@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PlatCoin - Retro 2D Platformer</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="game-container">
+        <!-- CRT Scanline Effect -->
+        <div class="crt-overlay"></div>
+
+        <!-- Game Canvas -->
+        <canvas id="gameCanvas" width="320" height="180"></canvas>
+
+        <!-- Menu Screen -->
+        <div id="menuScreen" class="screen">
+            <div class="menu-content">
+                <h1 class="game-title">PLATCOIN</h1>
+                <p class="subtitle">RETRO PLATFORMER</p>
+                <div class="instructions">
+                    <p>⬅️ ➡️ Arrow Keys to Move</p>
+                    <p>⬆️ or SPACE to Jump</p>
+                    <p>🪙 Collect all coins!</p>
+                    <p>⏱️ Beat the clock!</p>
+                </div>
+                <div class="menu-buttons">
+                    <button id="startBtn" class="retro-btn">START GAME</button>
+                    <button id="spriteEditorBtn" class="retro-btn secondary">🎨 CREATE CHARACTER</button>
+                    <button id="resetSpriteBtn" class="retro-btn secondary small">🔄 Reset Sprite</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- HUD -->
+        <div id="hud" class="hud hidden">
+            <div class="hud-item">
+                <span class="hud-label">TIME</span>
+                <span id="timer" class="hud-value">60</span>
+            </div>
+            <div class="hud-item">
+                <span class="hud-label">COINS</span>
+                <span id="coinCount" class="hud-value">0/0</span>
+            </div>
+            <div class="hud-item">
+                <span class="hud-label">SCORE</span>
+                <span id="score" class="hud-value">0</span>
+            </div>
+        </div>
+
+        <!-- Game Over Screen -->
+        <div id="gameOverScreen" class="screen hidden">
+            <div class="menu-content">
+                <h2 id="gameOverTitle">GAME OVER</h2>
+                <div class="score-summary">
+                    <p>Final Score: <span id="finalScore" class="highlight">0</span></p>
+                    <p>Coins Collected: <span id="finalCoins" class="highlight">0</span></p>
+                    <p>Time Remaining: <span id="finalTime" class="highlight">0</span>s</p>
+                </div>
+                <div id="highScoreInput" class="hidden">
+                    <p>🎉 NEW HIGH SCORE! 🎉</p>
+                    <input type="text" id="playerName" maxlength="20" placeholder="Enter your name">
+                    <button id="submitScoreBtn" class="retro-btn">SUBMIT</button>
+                </div>
+                <div id="leaderboard" class="leaderboard">
+                    <h3>🏆 LEADERBOARD 🏆</h3>
+                    <div id="leaderboardList"></div>
+                </div>
+                <button id="restartBtn" class="retro-btn">PLAY AGAIN</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts (loaded in order of dependencies) -->
+    <script src="js/input.js"></script>
+    <script src="js/collision.js"></script>
+    <script src="js/player.js"></script>
+    <script src="js/level.js"></script>
+    <script src="js/renderer.js"></script>
+    <script src="js/leaderboard.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/game.js"></script>
+</body>
+</html>
