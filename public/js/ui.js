@@ -117,6 +117,8 @@ const UI = {
    */
   showHUD() {
     this.hud.container.classList.remove('hidden');
+    // Show touch controls on mobile
+    Input.showTouchControls(true);
   },
 
   /**
@@ -124,6 +126,8 @@ const UI = {
    */
   hideHUD() {
     this.hud.container.classList.add('hidden');
+    // Hide touch controls
+    Input.showTouchControls(false);
   },
 
   /**

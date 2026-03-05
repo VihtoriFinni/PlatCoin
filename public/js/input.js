@@ -1,6 +1,6 @@
 /**
  * Input Handler
- * Manages keyboard input for the game
+ * Manages keyboard and touch input for the game
  */
 
 const Input = {
@@ -14,6 +14,13 @@ const Input = {
     jumpPressed: false, // True only on the frame jump is pressed
     restart: false,
     restartPressed: false
+  },
+
+  // Touch states
+  touch: {
+    left: false,
+    right: false,
+    jump: false
   },
 
   // Key codes
@@ -31,12 +38,91 @@ const Input = {
     'KeyR': 'restart'
   },
 
+  // Check if device is mobile
+  isMobile: ('ontouchstart' in window) || (navigator.maxTouchPoints > 0),
+
   /**
    * Initialize input handlers
    */
   init() {
     window.addEventListener('keydown', (e) => this.handleKeyDown(e));
     window.addEventListener('keyup', (e) => this.handleKeyUp(e));
+
+    // Initialize touch controls if on mobile
+    if (this.isMobile) {
+      this.initTouchControls();
+    }
+  },
+
+  /**
+   * Initialize touch controls for mobile
+   */
+  initTouchControls() {
+    // Prevent default touch behaviors
+    document.body.addEventListener('touchmove', (e) => {
+      if (e.target.closest('.touch-controls')) {
+        e.preventDefault();
+      }
+    }, { passive: false });
+
+    // Get touch buttons
+    const touchControls = document.getElementById('touchControls');
+    const touchBtns = document.querySelectorAll('.touch-btn');
+
+    touchBtns.forEach(btn => {
+      const direction = btn.dataset.direction;
+      const action = btn.dataset.action;
+
+      // Touch start
+      btn.addEventListener('touchstart', (e) => {
+        e.preventDefault();
+        if (direction) {
+          this.touch[direction] = true;
+        }
+        if (action === 'jump') {
+          this.touch.jump = true;
+          this.keys.jumpPressed = true;
+        }
+        btn.classList.add('active');
+      });
+
+      // Touch end
+      btn.addEventListener('touchend', (e) => {
+        e.preventDefault();
+        if (direction) {
+          this.touch[direction] = false;
+        }
+        if (action === 'jump') {
+          this.touch.jump = false;
+        }
+        btn.classList.remove('active');
+      });
+
+      // Touch cancel
+      btn.addEventListener('touchcancel', (e) => {
+        if (direction) {
+          this.touch[direction] = false;
+        }
+        if (action === 'jump') {
+          this.touch.jump = false;
+        }
+        btn.classList.remove('active');
+      });
+    });
+  },
+
+  /**
+   * Show/hide touch controls
+   */
+  showTouchControls(show) {
+    const touchControls = document.getElementById('touchControls');
+    if (touchControls) {
+      if (show) {
+        touchControls.classList.remove('hidden');
+      } else {
+        touchControls.classList.add('hidden');
+      }
+    }
   },
 
   /**
@@ -108,8 +194,8 @@ const Input = {
    * Get horizontal input (-1, 0, or 1)
    */
   getHorizontal() {
-    if (this.keys.left) return -1;
-    if (this.keys.right) return 1;
+    if (this.keys.left || this.touch.left) return -1;
+    if (this.keys.right || this.touch.right) return 1;
     return 0;
   },
 

@@ -2,7 +2,9 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
     <title>PlatCoin - Retro 2D Platformer</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -72,6 +74,15 @@
                 </div>
                 <button id="restartBtn" class="retro-btn">PLAY AGAIN</button>
             </div>
+        </div>
+
+        <!-- Touch Controls (Mobile) -->
+        <div id="touchControls" class="touch-controls hidden">
+            <div class="dpad">
+                <button class="touch-btn dpad-btn" data-direction="left">◀</button>
+                <button class="touch-btn dpad-btn" data-direction="right">▶</button>
+            </div>
+            <button class="touch-btn jump-btn" data-action="jump">JUMP</button>
         </div>
     </div>
 
