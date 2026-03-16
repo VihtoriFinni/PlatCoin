@@ -55,34 +55,36 @@ graph TB
     subgraph Frontend["Frontend (Browser)"]
         HTML["index.html"]
         CSS["style.css"]
-        JS["Game Modules"]
         Canvas["Canvas Element"]
-
-        HTML --> CSS
-        HTML --> JS
-        JS --> Canvas
     end
 
     subgraph Game["Game Modules"]
-        Game["game.js - Game Loop"]
+        %% FIX 1: Renamed the node to avoid ID collision with the subgraph
+        GameLoop["game.js - Game Loop"]
         Input["input.js - Keyboard"]
         Player["player.js - Physics"]
         Level["level.js - Level Data"]
         Collision["collision.js - Detection"]
         Renderer["renderer.js - Drawing"]
         UI["ui.js - Interface"]
-        Leaderboard["leaderboard.js - Local Scores"]
+        Leaderboard["leaderboard.js - Scores"]
 
-        Game --> Input
-        Game --> Player
-        Game --> Level
-        Game --> Collision
-        Game --> Renderer
-        Game --> UI
-        Game --> Leaderboard
+        %% The Game Loop orchestrates calls to other systems
+        GameLoop --> Input
+        GameLoop --> Player
+        GameLoop --> Collision
+        GameLoop --> Renderer
+        GameLoop --> UI
+
+        %% More specific data flow between systems
+        Input --> Player
         Player --> Collision
+        Level --> Collision
+        Collision --> Player
+        Renderer --> Player
         Renderer --> Level
-        UI --> Leaderboard
+        %% FIX 2: Corrected arrow direction. Leaderboard provides data to the UI.
+        Leaderboard --> UI
     end
 
     subgraph Storage["Browser Storage"]
@@ -91,8 +93,16 @@ graph TB
         ScoreData["platcoin_leaderboard"]
     end
 
+    %% Connections between Frontend and Game Logic
+    HTML --> CSS
+    %% FIX 3: HTML directly loads the main game script.
+    HTML --> GameLoop
+    Renderer --> Canvas
+
+    %% Connections between Game Logic and Storage
     Leaderboard --> LocalStorage
-    Player --> SpriteData
+    %% FIX 4: Renderer depends on sprite data, not the Player.
+    SpriteData --> Renderer
 ```
 
 ### Game State Flow
