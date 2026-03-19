@@ -214,7 +214,7 @@ If you want to run with a local server:
 
 ### Using the Sprite Editor
 
-1. **Click "🎨 CREATE CHARACTER"** on the main menu
+1. **Click "CREATE CHARACTER"** on the main menu
 2. **Draw your sprite** in the pixel editor (12x16 pixels recommended)
 3. **Create animation frames:**
    - Frame 1: Idle pose
@@ -239,7 +239,7 @@ If you want to run with a local server:
 
 - Custom sprites are saved in **browser localStorage**
 - Persists between sessions
-- Click "🔄 Reset Sprite" on main menu to restore default
+- Click "Reset Sprite" on main menu to restore default
 - Maximum one custom sprite at a time
 
 ### Sprite Format
@@ -355,4 +355,4 @@ MIT License - Feel free to use and modify for your own projects!
 
 ---
 
-**Enjoy playing PlatCoin! 🎮🪙🎨**
+**Enjoy playing PlatCoin! **
